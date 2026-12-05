@@ -317,10 +317,20 @@ export function ChatProvider({ children }) {
     loadConversations().catch(() => {});
     loadNotifCount();
 
+    // Vercel serverless routes do not provide the custom Socket.IO server used locally.
+    // Poll the REST APIs so messages and conversations remain synchronized in production.
+    const poll = window.setInterval(() => {
+      loadConversations().catch(() => {});
+      loadNotifCount();
+      const active = activeRef.current;
+      if (active) loadMessages(active).catch(() => {});
+    }, 3000);
+
     const onVisible = () => { if (!document.hidden && activeRef.current) markRead(activeRef.current); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(poll);
       socket.disconnect();
       socketRef.current = null;
     };
