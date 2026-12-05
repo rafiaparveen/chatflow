@@ -108,8 +108,7 @@ export function ChatProvider({ children }) {
 
   const markRead = useCallback((id) => {
     const c = convsRef.current.find((x) => x._id === id);
-    if (!c || !c.unread) return;
-    patchConv(id, { unread: 0 });
+    if (c?.unread) patchConv(id, { unread: 0 });
     http.post(`/conversations/${id}/read`).catch(() => {});
   }, [patchConv]);
 
@@ -248,6 +247,7 @@ export function ChatProvider({ children }) {
       const mine = message.sender?._id === me._id;
       const active = activeRef.current === conversationId && !document.hidden;
       addMessage(conversationId, message);
+      if (active && !mine) markRead(conversationId);
 
       const known = convsRef.current.find((c) => c._id === conversationId);
       if (!known) {

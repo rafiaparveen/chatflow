@@ -15,10 +15,11 @@ export const POST = route(async (req, { user, params }) => {
   if (receipts) add.readBy = user._id;
   await Message.updateMany({ _id: { $in: unread.map((m) => m._id) } }, { $addToSet: add });
 
-  if (receipts) {
-    const bySender = {};
-    unread.forEach((m) => (bySender[String(m.sender)] = [...(bySender[String(m.sender)] || []), String(m._id)]));
-    for (const [sender, ids] of Object.entries(bySender)) {
+  const bySender = {};
+  unread.forEach((m) => (bySender[String(m.sender)] = [...(bySender[String(m.sender)] || []), String(m._id)]));
+  for (const [sender, ids] of Object.entries(bySender)) {
+    emitToUsers([sender], 'message:status', { conversationId: String(conv._id), userId: String(user._id), messageIds: ids, status: 'delivered' });
+    if (receipts) {
       emitToUsers([sender], 'message:status', { conversationId: String(conv._id), userId: String(user._id), messageIds: ids, status: 'read' });
     }
   }
