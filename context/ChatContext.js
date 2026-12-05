@@ -324,7 +324,7 @@ export function ChatProvider({ children }) {
       loadNotifCount();
       const active = activeRef.current;
       if (active) loadMessages(active).catch(() => {});
-    }, 3000);
+    }, 15000);
 
     const onVisible = () => { if (!document.hidden && activeRef.current) markRead(activeRef.current); };
     document.addEventListener('visibilitychange', onVisible);
